@@ -109,4 +109,3 @@ Since this is a simulation, you need to create the right conditions to see the a
     - If still slow, try using `yolov8n.pt` (Nano model) which is fastest.
     - Decrease camera resolution in `run.py` (currently resized to 640x480).
     - Ensure you have PyTorch with CUDA support if you have an NVIDIA GPU.
-
