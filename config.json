@@ -1,0 +1,34 @@
+{
+    "system": {
+        "camera_source": "4K Road traffic video for object detection and tracking - free download now!.mp4",
+        "_comment_camera": "",
+        "video_path": "Traffic_on_Highway_in_City_l_Free_Stock_Footage_No_Copyright_Videos_Creative_Common_720p.mp4",
+        "save_output": true,
+        "debug_mode": false,
+        "use_anpr": false
+    },
+    "credentials": {
+        "admin_username": "admin",
+        "admin_password": "password123"
+    },
+    "detection": {
+        "model_vehicle": "yolov8n.pt",
+        "model_helmet": "yolov8n.pt",
+        "conf_threshold": 0.45,
+        "iou_threshold": 0.45
+    },
+    "traffic_light": {
+        "green_duration": 30,
+        "yellow_duration": 5,
+        "red_duration": 30,
+        "smart_mode": true
+    },
+    "thresholds": {
+        "overspeed_limit": 60,
+        "line_position_y": 500
+    },
+    "paths": {
+        "database": "traffic_system.db",
+        "output_dir": "output/"
+    }
+}

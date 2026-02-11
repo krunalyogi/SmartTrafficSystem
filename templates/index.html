@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>City Traffic Portal</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f6f7;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 600px;
+            /* Mobile focused */
+            margin: 0 auto;
+        }
+
+        .header {
+            background: #2980b9;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(41, 128, 185, 0.3);
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .bg-green {
+            background: #27ae60;
+        }
+
+        .bg-red {
+            background: #c0392b;
+        }
+
+        .bg-yellow {
+            background: #f39c12;
+        }
+
+        .bg-blue {
+            background: #3498db;
+        }
+
+        .big-icon {
+            font-size: 60px;
+            margin: 10px 0;
+        }
+
+        .congestion-meter {
+            height: 10px;
+            background: #eee;
+            border-radius: 5px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .fill {
+            height: 100%;
+            background: #27ae60;
+            width: 0%;
+            transition: width 0.5s, background 0.5s;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            color: #7f8c8d;
+            font-size: 0.8em;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>🚦 City Traffic Portal</h2>
+            <p>Live Intersection Status</p>
+        </div>
+
+        <!-- MAIN STATUS CARD -->
+        <div class="card">
+            <h3 style="margin:0; color:#7f8c8d;">CURRENT SIGNAL</h3>
+            <div id="signal-icon" class="big-icon">🔴</div>
+            <h1 id="signal-text" style="font-size: 3em; margin: 0;">RED</h1>
+            <p id="weather-tag">Weather: Clear</p>
+        </div>
+
+        <!-- CONGESTION CARD -->
+        <div class="card">
+            <h3>Congestion Level</h3>
+            <div id="congestion-text" class="status-badge bg-green">LOW TRAFFIC</div>
+            <p>Vehicles: <strong id="vehicle-count">0</strong></p>
+            <div class="congestion-meter">
+                <div id="congestion-fill" class="fill"></div>
+            </div>
+            <p style="font-size: 0.8em; margin-top: 10px; color: #95a5a6;">Updates every second</p>
+        </div>
+
+        <!-- RECENT ALERTS -->
+        <div class="card" style="text-align: left;">
+            <h3>⚠️ Recent Incidents</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Type</th>
+                    </tr>
+                </thead>
+                <tbody id="violation-table">
+                    <tr>
+                        <td>Loading...</td>
+                        <td></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function updateStats() {
+            fetch('/api/stats')
+                .then(response => response.json())
+                .then(data => {
+                    // Vehicles & Congestion
+                    const count = data.vehicles;
+                    document.getElementById('vehicle-count').innerText = count;
+
+                    const fill = document.getElementById('congestion-fill');
+                    const cText = document.getElementById('congestion-text');
+
+                    // Logic: 0-5 Low, 5-15 Medium, 15+ Heavy
+                    let width = Math.min((count / 20) * 100, 100);
+                    fill.style.width = width + '%';
+
+                    if (count < 5) {
+                        fill.style.background = '#27ae60';
+                        cText.className = 'status-badge bg-green';
+                        cText.innerText = 'LOW TRAFFIC';
+                    } else if (count < 15) {
+                        fill.style.background = '#f39c12';
+                        cText.className = 'status-badge bg-yellow';
+                        cText.innerText = 'MODERATE';
+                    } else {
+                        fill.style.background = '#c0392b';
+                        cText.className = 'status-badge bg-red';
+                        cText.innerText = 'HEAVY CONGESTION';
+                    }
+
+                    // Signal
+                    const icon = document.getElementById('signal-icon');
+                    const text = document.getElementById('signal-text');
+
+                    if (data.light.includes('RED')) {
+                        icon.innerText = '🔴';
+                        text.innerText = 'RED';
+                        text.style.color = '#c0392b';
+                    } else if (data.light.includes('GREEN')) {
+                        icon.innerText = '🟢';
+                        text.innerText = 'GREEN';
+                        text.style.color = '#27ae60';
+                    } else {
+                        icon.innerText = '🟡';
+                        text.innerText = 'YELLOW';
+                        text.style.color = '#f39c12';
+                    }
+
+                    // Weather
+                    const wTag = document.getElementById('weather-tag');
+                    if (data.weather === 'RAIN') {
+                        wTag.innerText = '🌧️ Weather: Heavy Rain (Drive Carefully)';
+                        wTag.style.color = '#2980b9';
+                    } else {
+                        wTag.innerText = '☀️ Weather: Clear';
+                        wTag.style.color = '#7f8c8d';
+                    }
+                });
+        }
+
+        function updateViolations() {
+            fetch('/api/violations')
+                .then(response => response.json())
+                .then(data => {
+                    const tbody = document.getElementById('violation-table');
+                    tbody.innerHTML = '';
+                    if (data.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="2">No recent incidents</td></tr>';
+                        return;
+                    }
+                    data.slice(0, 5).forEach(v => {
+                        tbody.innerHTML += `<tr>
+                            <td>${v.timestamp.split(' ')[1]}</td>
+                            <td>${v.violation_type}</td>
+                        </tr>`;
+                    });
+                });
+        }
+
+        setInterval(updateStats, 1000);
+        setInterval(updateViolations, 5000);
+    </script>
+</body>
+
+</html>
